@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESL Grammar Game - Nouns, Verbs & Sentences</title>
+    <style>
+        /* ========== GLOBAL STYLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+            max-width: 1000px;
+            width: 95%;
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        /* ========== TYPOGRAPHY ========== */
+        h1 {
+            font-size: 2.5em;
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 2em;
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .instructions {
+            font-size: 1.3em;
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ========== SCREENS ========== */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== PROGRESS BAR ========== */
+        .progress-container {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 30px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* ========== SCORE ========== */
+        .score-display {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        /* ========== ROUND 1: SORTING ========== */
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            min-height: 150px;
+        }
+
+        .card {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.3em;
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-width: 140px;
+            text-align: center;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .card:active {
+            cursor: grabbing;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card.placed {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .drop-zones {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .drop-zone {
+            flex: 1;
+            border: 4px dashed #ccc;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 300px;
+            background: #f9f9f9;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: scale(1.02);
+        }
+
+        .drop-zone h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .drop-zone.noun-zone h3 {
+            color: #2196f3;
+        }
+
+        .drop-zone.verb-zone h3 {
+            color: #4caf50;
+        }
+
+        .drop-zone.object-zone h3 {
+            color: #ff9800;
+        }
+
+        /* ========== ROUND 2: SENTENCE BUILDING ========== */
+        .word-bank {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            min-height: 100px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 15px;
+        }
+
+        .word-tile {
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.4em;
+            cursor: grab;
+            border: 3px solid transparent;
+            font-weight: bold;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .word-tile:active {
+            cursor: grabbing;
+        }
+
+        .word-tile.noun {
+            background: #bbdefb;
+            color: #1976d2;
+            border-color: #2196f3;
+        }
+
+        .word-tile.verb {
+            background: #c8e6c9;
+            color: #388e3c;
+            border-color: #4caf50;
+        }
+
+        .word-tile.conjunction {
+            background: #fff9c4;
+            color: #f57f17;
+            border-color: #fbc02d;
+        }
+
+        .word-tile.article {
+            background: #f3e5f5;
+            color: #7b1fa2;
+            border-color: #9c27b0;
+        }
+
+        .word-tile.object {
+            background: #ffe0b2;
+            color: #e65100;
+            border-color: #ff9800;
+        }
+
+        .word-tile.punctuation {
+            background: #ffccbc;
+            color: #d84315;
+            border-color: #ff5722;
+        }
+
+        .sentence-builder {
+            border: 4px dashed #ccc;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 150px;
+            background: white;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .sentence-builder.drag-over {
+            background: #fff9c4;
+            border-color: #fbc02d;
+        }
+
+        .example-sentence {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        /* ========== ROUND 3: QUESTIONS ========== */
+        .sentence-display {
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.6em;
+            text-align: center;
+            margin-bottom: 25px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .option-card {
+            background: white;
+            border: 4px solid #ccc;
+            border-radius: 15px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            min-width: 250px;
+        }
+
+        .option-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .option-card.selected {
+            border-color: #667eea;
+            background: #e8eaf6;
+        }
+
+        .option-card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .option-card .label {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .option-card .example {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        /* ========== ROUND 3B: CONVERT TO QUESTION ========== */
+        .conversion-container {
+            margin-bottom: 30px;
+        }
+
+        .statement-box {
+            background: #e8f5e9;
+            border: 3px solid #4caf50;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .statement-box .icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .statement-box .sentence {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .arrow-down {
+            text-align: center;
+            font-size: 3em;
+            color: #764ba2;
+            margin: 20px 0;
+        }
+
+        .question-builder-area {
+            background: #fff3e0;
+            border: 3px dashed #ff9800;
+            border-radius: 15px;
+            padding: 25px;
+            min-height: 150px;
+        }
+
+        .question-builder-area h3 {
+            text-align: center;
+            color: #e65100;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .question-words-bank {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            min-height: 80px;
+        }
+
+        .question-builder {
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 100px;
+            background: white;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-builder.drag-over {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        /* ========== FEEDBACK ========== */
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            margin-top: 20px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+            border: 3px solid #4caf50;
+            display: block;
+            animation: bounce 0.5s;
+        }
+
+        .feedback.incorrect {
+            background: #ffcdd2;
+            color: #c62828;
+            border: 3px solid #f44336;
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ========== CELEBRATION ========== */
+        .celebration {
+            text-align: center;
+        }
+
+        .celebration-emoji {
+            font-size: 5em;
+            animation: spin 2s infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #4caf50;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        /* ========== UTILITY ========== */
+        .center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ========== GOLD SENTENCE ========== */
+        .feedback.gold {
+            background: linear-gradient(135deg, #fff9c4, #ffe082);
+            color: #bf360c;
+            border: 3px solid #ffd600;
+            display: block;
+            animation: goldBounce 0.6s ease;
+            font-size: 1.6em;
+        }
+
+        @keyframes goldBounce {
+            0%   { transform: scale(0.8); opacity: 0; }
+            60%  { transform: scale(1.08); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .sentence-builder.gold,
+        .question-builder.gold {
+            border: 4px solid gold;
+            background: linear-gradient(135deg, #fffde7, #fff9c4);
+            animation: goldGlow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes goldGlow {
+            from { box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+            to   { box-shadow: 0 0 50px rgba(255, 193, 7, 0.95); }
+        }
+
+        /* ========== SPARKLES ========== */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2em;
+            animation: sparkleFloat 1.3s ease forwards;
+        }
+
+        @keyframes sparkleFloat {
+            0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translateY(-140px) rotate(420deg) scale(0.3); }
+        }
+
+        /* ========== SCORE POP ========== */
+        .score-display.popping {
+            animation: scorePop 0.45s ease;
+        }
+
+        @keyframes scorePop {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(1.5); color: #4caf50; }
+            100% { transform: scale(1); }
+        }
+
+        /* ========== DRAGGING STATE ========== */
+        .card.is-dragging,
+        .word-tile.is-dragging {
+            opacity: 0.25;
+            transform: scale(0.95);
+            transition: opacity 0.1s, transform 0.1s;
+        }
+
+        /* ========== ENHANCED DROP ZONES ========== */
+        .drop-zone.drag-over {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb) !important;
+            border-color: #2196f3 !important;
+            transform: scale(1.03);
+            box-shadow: 0 8px 30px rgba(33, 150, 243, 0.35);
+        }
+
+        .sentence-builder.drag-over {
+            background: #fff9c4 !important;
+            border-color: #fbc02d !important;
+            box-shadow: 0 5px 20px rgba(251, 192, 45, 0.3);
+        }
+
+        .word-bank.drag-over {
+            background: #e8f5e9 !important;
+            box-shadow: inset 0 0 20px rgba(76, 175, 80, 0.2);
+        }
+
+        .question-builder.drag-over {
+            background: #e3f2fd !important;
+            border-color: #2196f3 !important;
+        }
+
+        .question-words-bank.drag-over {
+            background: #f3e5f5 !important;
+            box-shadow: inset 0 0 20px rgba(156, 39, 176, 0.2);
+        }
+
+        /* ========== CLICK-TO-REMOVE HINT ON BUILDER TILES ========== */
+        .sentence-builder .word-tile,
+        .question-builder .word-tile {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .sentence-builder .word-tile::after,
+        .question-builder .word-tile::after {
+            content: '×';
+            position: absolute;
+            top: -9px;
+            right: -9px;
+            background: #f44336;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.75em;
+            line-height: 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .sentence-builder .word-tile:hover::after,
+        .question-builder .word-tile:hover::after {
+            opacity: 1;
+        }
+
+        /* ========== TILE APPEAR ANIMATION ========== */
+        @keyframes tileAppear {
+            from { transform: scale(0.4) translateY(15px); opacity: 0; }
+            to   { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .word-tile.appearing {
+            animation: tileAppear 0.3s ease forwards;
+        }
+
+        /* ========== CARD SNAP ON PLACEMENT ========== */
+        @keyframes cardSnap {
+            0%   { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+
+        .card.snap {
+            animation: cardSnap 0.25s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== START SCREEN ========== -->
+        <div id="start-screen" class="screen active">
+            <h1>🎮 Grammar Game</h1>
+            <div class="instructions">
+                <p style="font-size: 1.5em; margin-bottom: 30px;">Learn about:</p>
+                <p>📝 <strong>Nouns</strong>, <strong>Verbs</strong> & <strong>Objects</strong></p>
+                <p>✏️ Making <strong>Sentences</strong></p>
+                <p>❓ <strong>Statements</strong> and <strong>Questions</strong></p>
+            </div>
+            <div class="center mt-20">
+                <button class="btn" onclick="startGame()">▶️ START GAME</button>
+            </div>
+        </div>
+
+        <!-- ========== ROUND 1: SORTING NOUNS, VERBS, OBJECTS ========== -->
+        <div id="round1-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar">Round 1 of 3</div>
+            </div>
+            <div class="score-display">⭐ Score: <span id="score">0</span></div>
+
+            <h2>Round 1: Sort the Words</h2>
+            <div class="instructions">
+                Drag each card to the correct box<br>
+                <strong style="color: #2196f3;">NOUN</strong> = person<br>
+                <strong style="color: #4caf50;">VERB</strong> = action<br>
+                <strong style="color: #ff9800;">OBJECT</strong> = thing
+            </div>
+
+            <div class="cards-container" id="cards-container"></div>
+
+            <div class="drop-zones">
+                <div class="drop-zone noun-zone" id="noun-zone" ondrop="drop(event, 'noun')" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <h3>👤 NOUN</h3>
+                </div>
+                <div class="drop-zone verb-zone" id="verb-zone" ondrop="drop(event, 'verb')" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <h3>⚡ VERB</h3>
+                </div>
+                <div class="drop-zone object-zone" id="object-zone" ondrop="drop(event, 'object')" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <h3>📦 OBJECT</h3>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback-r1"></div>
+
+            <div class="center mt-20">
+                <button class="btn hidden" id="next-to-round2" onclick="goToRound2()">➡️ NEXT ROUND</button>
+            </div>
+        </div>
+
+        <!-- ========== ROUND 2: BUILD SENTENCES ========== -->
+        <div id="round2-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar-2" style="width: 66%">Round 2 of 3</div>
+            </div>
+            <div class="score-display">⭐ Score: <span id="score-r2">0</span></div>
+
+            <h2>Round 2: Build a Sentence</h2>
+            <div class="instructions" id="round2-instructions">
+                Drag words to build a sentence
+            </div>
+
+            <div id="example-container"></div>
+
+            <div class="word-bank" id="word-bank" ondrop="returnWordToBank(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+
+            <div class="sentence-builder" id="sentence-builder" ondrop="dropWord(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                <p style="color: #999; font-size: 1.2em;" id="placeholder-text">Drag words here</p>
+            </div>
+
+            <div class="center">
+                <button class="btn" onclick="checkSentence()">✅ CHECK SENTENCE</button>
+                <button class="btn" onclick="clearSentence()">🔄 CLEAR</button>
+            </div>
+
+            <div class="feedback" id="feedback-r2"></div>
+
+            <div class="center mt-20">
+                <button class="btn hidden" id="next-to-round3" onclick="goToRound3()">➡️ NEXT ROUND</button>
+            </div>
+        </div>
+
+        <!-- ========== ROUND 3A: IDENTIFY STATEMENTS VS QUESTIONS ========== -->
+        <div id="round3a-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar-3a" style="width: 80%">Round 3 Part 1</div>
+            </div>
+            <div class="score-display">⭐ Score: <span id="score-r3a">0</span></div>
+
+            <h2>Round 3: Statement or Question?</h2>
+            <div class="instructions">
+                Look at the sentence. Is it a <strong>statement</strong> or a <strong>question</strong>?
+            </div>
+
+            <div class="sentence-display" id="sentence-to-classify"></div>
+
+            <div class="options-container" id="options-container-r3a">
+                <div class="option-card" id="option-statement" onclick="selectType('statement')">
+                    <div class="icon">📢</div>
+                    <div class="label">STATEMENT</div>
+                    <div class="example">Ends with period (.)</div>
+                </div>
+                <div class="option-card" id="option-question" onclick="selectType('question')">
+                    <div class="icon">❓</div>
+                    <div class="label">QUESTION</div>
+                    <div class="example">Ends with question mark (?)</div>
+                </div>
+            </div>
+
+            <div class="center mt-20">
+                <button class="btn" onclick="checkSentenceType()">✅ CHECK ANSWER</button>
+            </div>
+
+            <div class="feedback" id="feedback-r3a"></div>
+
+            <div class="center mt-20">
+                <button class="btn hidden" id="next-question-btn" onclick="nextQuestion()">➡️ NEXT</button>
+                <button class="btn hidden" id="to-round3b-btn" onclick="goToRound3b()">➡️ NEXT ACTIVITY</button>
+            </div>
+        </div>
+
+        <!-- ========== ROUND 3B: CONVERT STATEMENT TO QUESTION ========== -->
+        <div id="round3b-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar-3b" style="width: 100%">Round 3 Part 2</div>
+            </div>
+            <div class="score-display">⭐ Score: <span id="score-r3b">0</span></div>
+
+            <h2>Round 3: Make a Question!</h2>
+            <div class="instructions">
+                Change the <strong>statement</strong> into a <strong>question</strong><br>
+                Drag the words to build the question
+            </div>
+
+            <div class="conversion-container">
+                <div class="statement-box">
+                    <div class="icon">📢</div>
+                    <div class="sentence" id="statement-text"></div>
+                </div>
+
+                <div class="arrow-down">⬇️</div>
+
+                <div class="question-builder-area">
+                    <h3>❓ Build the Question:</h3>
+                    <div class="question-words-bank" id="question-words-bank" ondrop="returnQuestionWordToBank(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+                    <div class="question-builder" id="question-builder" ondrop="dropQuestionWord(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                        <p style="color: #999; font-size: 1.1em;" id="q-placeholder-text">Drag words here</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="center mt-20">
+                <button class="btn" onclick="checkQuestion()">✅ CHECK QUESTION</button>
+                <button class="btn" onclick="clearQuestion()">🔄 CLEAR</button>
+            </div>
+
+            <div class="feedback" id="feedback-r3b"></div>
+
+            <div class="center mt-20">
+                <button class="btn hidden" id="next-conversion-btn" onclick="nextConversion()">➡️ NEXT</button>
+                <button class="btn hidden" id="finish-btn" onclick="finishGame()">🏆 FINISH</button>
+            </div>
+        </div>
+
+        <!-- ========== END SCREEN ========== -->
+        <div id="end-screen" class="screen">
+            <div class="celebration">
+                <div class="celebration-emoji">🎉</div>
+                <h1>Excellent Work!</h1>
+                <div class="final-score">⭐ <span id="final-score">0</span> points</div>
+                <p style="font-size: 1.3em; margin: 20px 0;">You finished all rounds!</p>
+                <div class="mt-20">
+                    <button class="btn" onclick="location.reload()">🔄 PLAY AGAIN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== GAME STATE ==========
+        let score = 0;
+        let currentScreen = 'start';
+        let round2Level = 0; // 0 = simple sentence, 1 = compound sentence
+        let round3aQuestionIndex = 0;
+        let round3aAnswers = [];
+        let round3bQuestionIndex = 0;
+        let selectedType = null;
+
+        // ========== DATA ==========
+        const round1Words = [
+            { image: 'kendrick.png', word: 'Kendrick', type: 'noun' },
+            { image: 'ronaldo.png', word: 'Ronaldo', type: 'noun' },
+            { image: 'caitlyn.png', word: 'Caitlyn', type: 'noun' },
+            { image: 'sings.png', word: 'sings', type: 'verb' },
+            { image: 'kicks.png', word: 'kicks', type: 'verb' },
+            { image: 'shoots bball.png', word: 'shoots', type: 'verb' },
+            { image: 'the song.png', word: 'the song', type: 'object' },
+            { image: 'the soccerball.png', word: 'the soccer ball', type: 'object' },
+            { image: 'the basketball.png', word: 'the basketball', type: 'object' }
+        ];
+
+        // Round 2: Simple sentences (any valid noun + verb + object)
+        const round2SimpleWords = [
+            { word: 'Kendrick', type: 'noun' },
+            { word: 'Ronaldo', type: 'noun' },
+            { word: 'Caitlyn', type: 'noun' },
+            { word: 'sings', type: 'verb' },
+            { word: 'kicks', type: 'verb' },
+            { word: 'shoots', type: 'verb' },
+            { word: 'the song', type: 'object' },
+            { word: 'the soccer ball', type: 'object' },
+            { word: 'the basketball', type: 'object' },
+            { word: '.', type: 'punctuation' }
+        ];
+
+        // Round 2: Compound sentences
+        const round2CompoundWords = [
+            { word: 'Kendrick', type: 'noun' },
+            { word: 'Ronaldo', type: 'noun' },
+            { word: 'Caitlyn', type: 'noun' },
+            { word: 'sings', type: 'verb' },
+            { word: 'kicks', type: 'verb' },
+            { word: 'shoots', type: 'verb' },
+            { word: 'the song', type: 'object' },
+            { word: 'the soccer ball', type: 'object' },
+            { word: 'the basketball', type: 'object' },
+            { word: 'and', type: 'conjunction' },
+            { word: '.', type: 'punctuation' }
+        ];
+
+        // "Gold" perfect pairings — what each character actually does
+        const perfectSimpleSentences = [
+            { noun: 'Kendrick', verb: 'sings', object: 'the song' },
+            { noun: 'Ronaldo', verb: 'kicks', object: 'the soccer ball' },
+            { noun: 'Caitlyn', verb: 'shoots', object: 'the basketball' }
+        ];
+
+        // Round 3A: Identify statement vs question
+        const round3aSentences = [
+            { text: 'Kendrick sings the song.', type: 'statement' },
+            { text: 'Does Ronaldo kick the soccer ball?', type: 'question' },
+            { text: 'Caitlyn shoots the basketball.', type: 'statement' },
+            { text: 'Does Kendrick sing?', type: 'question' }
+        ];
+
+        // Round 3B: Convert statements to questions
+        const round3bConversions = [
+            {
+                statement: 'Kendrick sings the song.',
+                question: 'Does Kendrick sing the song ?',
+                words: ['Does', 'Kendrick', 'sing', 'the song', '?']
+            },
+            {
+                statement: 'Ronaldo kicks the soccer ball.',
+                question: 'Does Ronaldo kick the soccer ball ?',
+                words: ['Does', 'Ronaldo', 'kick', 'the soccer ball', '?']
+            },
+            {
+                statement: 'Caitlyn shoots the basketball.',
+                question: 'Does Caitlyn shoot the basketball ?',
+                words: ['Does', 'Caitlyn', 'shoot', 'the basketball', '?']
+            }
+        ];
+
+        // ========== NAVIGATION ==========
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+        }
+
+        function startGame() {
+            score = 0;
+            updateScore();
+            showScreen('round1-screen');
+            initRound1();
+        }
+
+        function goToRound2() {
+            showScreen('round2-screen');
+            initRound2();
+        }
+
+        function goToRound3() {
+            showScreen('round3a-screen');
+            initRound3a();
+        }
+
+        function goToRound3b() {
+            showScreen('round3b-screen');
+            initRound3b();
+        }
+
+        function finishGame() {
+            document.getElementById('final-score').textContent = score;
+            showScreen('end-screen');
+        }
+
+        // ========== SCORE ==========
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('score-r2').textContent = score;
+            document.getElementById('score-r3a').textContent = score;
+            document.getElementById('score-r3b').textContent = score;
+        }
+
+        function addPoints(points) {
+            score += points;
+            updateScore();
+            document.querySelectorAll('.score-display').forEach(el => {
+                el.classList.remove('popping');
+                void el.offsetWidth; // reflow to restart animation
+                el.classList.add('popping');
+                el.addEventListener('animationend', () => el.classList.remove('popping'), { once: true });
+            });
+        }
+
+        // ========== ROUND 1: SORTING ==========
+        function initRound1() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            // Shuffle words
+            const shuffled = [...round1Words].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.draggable = true;
+                card.id = `card-${index}`;
+                card.dataset.type = item.type;
+                card.innerHTML = `
+                    <img src="${item.image}" alt="${item.word}" draggable="false" />
+                    <div>${item.word}</div>
+                `;
+
+                card.addEventListener('dragstart', drag);
+                card.addEventListener('dragend', dragEnd);
+                container.appendChild(card);
+            });
+
+            document.getElementById('progress-bar').style.width = '25%';
+        }
+
+        function drag(event) {
+            const el = event.currentTarget;
+            event.dataTransfer.setData('text', el.id);
+            el.classList.add('is-dragging');
+        }
+
+        function dragEnd(event) {
+            event.currentTarget.classList.remove('is-dragging');
+            // Clean up any stuck drag-over states
+            document.querySelectorAll('.drag-over').forEach(z => z.classList.remove('drag-over'));
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('drag-over');
+        }
+
+        function dragLeave(event) {
+            event.currentTarget.classList.remove('drag-over');
+        }
+
+        function drop(event, zoneType) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+
+            const cardId = event.dataTransfer.getData('text');
+            const card = document.getElementById(cardId);
+
+            if (!card || card.classList.contains('placed')) return;
+
+            const cardType = card.dataset.type; // read from DOM — reliable
+            const feedback = document.getElementById('feedback-r1');
+
+            if (cardType === zoneType) {
+                event.currentTarget.appendChild(card);
+                card.classList.add('placed', 'snap');
+                card.draggable = false;
+                card.addEventListener('animationend', () => card.classList.remove('snap'), { once: true });
+
+                showFeedback(feedback, '✅ Correct! Great job!', 'correct');
+                addPoints(10);
+
+                if (document.querySelectorAll('.card.placed').length === round1Words.length) {
+                    setTimeout(() => {
+                        document.getElementById('next-to-round2').classList.remove('hidden');
+                    }, 1000);
+                }
+            } else {
+                showFeedback(feedback, '❌ Try again! Think about it.', 'incorrect');
+            }
+        }
+
+        function showFeedback(element, message, type) {
+            element.textContent = message;
+            element.className = `feedback ${type}`;
+            setTimeout(() => { element.className = 'feedback'; }, 2000);
+        }
+
+        function showGoldFeedback(element, builderId) {
+            element.textContent = '🥇 GOLDEN SENTENCE! Outstanding!';
+            element.className = 'feedback gold';
+            const builder = document.getElementById(builderId);
+            builder.classList.add('gold');
+            spawnSparkles();
+            setTimeout(() => {
+                element.className = 'feedback';
+                builder.classList.remove('gold');
+            }, 3000);
+        }
+
+        function spawnSparkles() {
+            const emojis = ['⭐', '✨', '🌟', '💫', '🎊', '🏆'];
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    sparkle.style.left = (15 + Math.random() * 70) + '%';
+                    sparkle.style.top  = (20 + Math.random() * 50) + '%';
+                    sparkle.style.animationDuration = (0.9 + Math.random() * 0.7) + 's';
+                    document.body.appendChild(sparkle);
+                    setTimeout(() => sparkle.remove(), 1500);
+                }, i * 120);
+            }
+        }
+
+        // ========== ROUND 2: SENTENCE BUILDING ==========
+        function initRound2() {
+            round2Level = 0;
+            loadRound2Level();
+
+            // Click a tile in the builder to return it to the word bank
+            document.getElementById('sentence-builder').addEventListener('click', function(e) {
+                const tile = e.target.closest('.word-tile');
+                if (!tile) return;
+                const wordBank = document.getElementById('word-bank');
+                wordBank.appendChild(tile);
+                if (!this.querySelector('.word-tile')) {
+                    this.innerHTML = '<p style="color: #999; font-size: 1.2em;" id="placeholder-text">Drag words here</p>';
+                }
+                this.classList.remove('gold');
+            });
+        }
+
+        function returnWordToBank(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+            const wordId = event.dataTransfer.getData('text');
+            const wordElement = document.getElementById(wordId);
+            if (!wordElement) return;
+            const wordBank = document.getElementById('word-bank');
+            wordBank.appendChild(wordElement);
+            const builder = document.getElementById('sentence-builder');
+            if (!builder.querySelector('.word-tile')) {
+                builder.innerHTML = '<p style="color: #999; font-size: 1.2em;" id="placeholder-text">Drag words here</p>';
+            }
+            builder.classList.remove('gold');
+        }
+
+        function loadRound2Level() {
+            const wordBank = document.getElementById('word-bank');
+            const sentenceBuilder = document.getElementById('sentence-builder');
+            const exampleContainer = document.getElementById('example-container');
+
+            wordBank.innerHTML = '';
+            sentenceBuilder.innerHTML = '<p style="color: #999; font-size: 1.2em;" id="placeholder-text">Drag words here</p>';
+
+            let words, example, instruction;
+
+            if (round2Level === 0) {
+                words = round2SimpleWords;
+                example = 'Example: A <span style="color: #1976d2;">person</span> does an <span style="color: #388e3c;">action</span> to a <span style="color: #e65100;">thing</span>';
+                instruction = 'Build a sentence: <strong style="color: #1976d2;">NOUN</strong> + <strong style="color: #388e3c;">VERB</strong> + <strong style="color: #e65100;">OBJECT</strong> + <strong style="color: #d84315;">.</strong>';
+            } else {
+                words = round2CompoundWords;
+                example = 'Example: Two sentences joined with <span style="color: #f57f17;"><strong>and</strong></span>';
+                instruction = 'Build a compound sentence with <strong style="color: #f57f17;">and</strong>';
+            }
+
+            exampleContainer.innerHTML = `<div class="example-sentence">${example}</div>`;
+            document.getElementById('round2-instructions').innerHTML = instruction;
+
+            // Shuffle words
+            const shuffled = [...words].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((item, index) => {
+                const tile = document.createElement('div');
+                tile.className = `word-tile ${item.type} appearing`;
+                tile.draggable = true;
+                tile.id = `word-${index}`;
+                tile.textContent = item.word;
+                tile.dataset.word = item.word;
+                tile.dataset.type = item.type;
+                tile.style.animationDelay = `${index * 50}ms`;
+
+                tile.addEventListener('dragstart', drag);
+                tile.addEventListener('dragend', dragEnd);
+                wordBank.appendChild(tile);
+            });
+        }
+
+        function dropWord(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+
+            const wordId = event.dataTransfer.getData('text');
+            const wordElement = document.getElementById(wordId);
+
+            if (!wordElement) return;
+
+            const builder = document.getElementById('sentence-builder');
+            const placeholder = document.getElementById('placeholder-text');
+            if (placeholder) placeholder.remove();
+
+            builder.appendChild(wordElement);
+        }
+
+        function clearSentence() {
+            const builder = document.getElementById('sentence-builder');
+            const wordBank = document.getElementById('word-bank');
+
+            const words = builder.querySelectorAll('.word-tile');
+            words.forEach(word => {
+                wordBank.appendChild(word);
+            });
+
+            builder.innerHTML = '<p style="color: #999; font-size: 1.2em;" id="placeholder-text">Drag words here</p>';
+        }
+
+        function checkSentence() {
+            const builder = document.getElementById('sentence-builder');
+            const words = Array.from(builder.querySelectorAll('.word-tile'));
+            const feedback = document.getElementById('feedback-r2');
+
+            if (words.length === 0) {
+                showFeedback(feedback, '⚠️ Please add some words first!', 'incorrect');
+                return;
+            }
+
+            const result = round2Level === 0
+                ? gradeSimpleSentence(words)
+                : gradeCompoundSentence(words);
+
+            if (result === 'gold') {
+                showGoldFeedback(feedback, 'sentence-builder');
+                addPoints(30);
+                if (round2Level === 0) {
+                    setTimeout(() => { round2Level = 1; loadRound2Level(); }, 3000);
+                } else {
+                    setTimeout(() => { document.getElementById('next-to-round3').classList.remove('hidden'); }, 3000);
+                }
+            } else if (result === 'correct') {
+                showFeedback(feedback, '✅ Great sentence! Keep going!', 'correct');
+                addPoints(20);
+                if (round2Level === 0) {
+                    setTimeout(() => { round2Level = 1; loadRound2Level(); }, 2000);
+                } else {
+                    setTimeout(() => { document.getElementById('next-to-round3').classList.remove('hidden'); }, 2000);
+                }
+            } else {
+                const hint = round2Level === 0
+                    ? 'Remember: NOUN + VERB + OBJECT + .'
+                    : 'Remember: NOUN + VERB + OBJECT + and + NOUN + VERB + OBJECT + .';
+                showFeedback(feedback, `❌ Not quite. ${hint}`, 'incorrect');
+            }
+        }
+
+        function gradeSimpleSentence(words) {
+            if (words.length !== 4) return 'invalid';
+            const types = words.map(w => w.dataset.type);
+            if (!(types[0] === 'noun' && types[1] === 'verb' && types[2] === 'object' && types[3] === 'punctuation')) return 'invalid';
+            const n = words[0].dataset.word, v = words[1].dataset.word, o = words[2].dataset.word;
+            return perfectSimpleSentences.some(p => p.noun === n && p.verb === v && p.object === o) ? 'gold' : 'correct';
+        }
+
+        function gradeCompoundSentence(words) {
+            if (words.length !== 8) return 'invalid';
+            const types = words.map(w => w.dataset.type);
+            const validPattern = types[0] === 'noun' && types[1] === 'verb' && types[2] === 'object' &&
+                                 types[3] === 'conjunction' && types[4] === 'noun' && types[5] === 'verb' &&
+                                 types[6] === 'object' && types[7] === 'punctuation';
+            if (!validPattern) return 'invalid';
+            const n1 = words[0].dataset.word, v1 = words[1].dataset.word, o1 = words[2].dataset.word;
+            const n2 = words[4].dataset.word, v2 = words[5].dataset.word, o2 = words[6].dataset.word;
+            const c1 = perfectSimpleSentences.some(p => p.noun === n1 && p.verb === v1 && p.object === o1);
+            const c2 = perfectSimpleSentences.some(p => p.noun === n2 && p.verb === v2 && p.object === o2);
+            return (c1 && c2 && n1 !== n2) ? 'gold' : 'correct';
+        }
+
+        // ========== ROUND 3A: IDENTIFY STATEMENTS VS QUESTIONS ==========
+        function initRound3a() {
+            round3aQuestionIndex = 0;
+            round3aAnswers = [];
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (round3aQuestionIndex >= round3aSentences.length) {
+                document.getElementById('next-question-btn').classList.add('hidden');
+                document.getElementById('to-round3b-btn').classList.remove('hidden');
+                return;
+            }
+
+            const sentence = round3aSentences[round3aQuestionIndex];
+            document.getElementById('sentence-to-classify').textContent = sentence.text;
+
+            // Reset selection
+            selectedType = null;
+            document.getElementById('option-statement').classList.remove('selected');
+            document.getElementById('option-question').classList.remove('selected');
+
+            document.getElementById('feedback-r3a').className = 'feedback';
+            document.getElementById('next-question-btn').classList.add('hidden');
+            document.getElementById('to-round3b-btn').classList.add('hidden');
+        }
+
+        function selectType(type) {
+            selectedType = type;
+
+            document.getElementById('option-statement').classList.remove('selected');
+            document.getElementById('option-question').classList.remove('selected');
+
+            if (type === 'statement') {
+                document.getElementById('option-statement').classList.add('selected');
+            } else {
+                document.getElementById('option-question').classList.add('selected');
+            }
+        }
+
+        function checkSentenceType() {
+            const correct = round3aSentences[round3aQuestionIndex].type;
+            const feedback = document.getElementById('feedback-r3a');
+
+            if (!selectedType) {
+                showFeedback(feedback, '⚠️ Please select an answer first!', 'incorrect');
+                return;
+            }
+
+            // Prevent double-submission
+            const checkBtn = document.querySelector('#round3a-screen .btn');
+            checkBtn.disabled = true;
+
+            if (selectedType === correct) {
+                showFeedback(feedback, '✅ Correct! Great work!', 'correct');
+                addPoints(15);
+            } else {
+                showFeedback(feedback, '❌ Not quite. Look at the punctuation!', 'incorrect');
+            }
+
+            setTimeout(() => {
+                round3aQuestionIndex++;
+                checkBtn.disabled = false;
+                if (round3aQuestionIndex < round3aSentences.length) {
+                    document.getElementById('next-question-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('to-round3b-btn').classList.remove('hidden');
+                }
+            }, 1500);
+        }
+
+        function nextQuestion() {
+            loadQuestion();
+        }
+
+        // ========== ROUND 3B: CONVERT STATEMENT TO QUESTION ==========
+        function initRound3b() {
+            round3bQuestionIndex = 0;
+            loadConversion();
+
+            // Click a tile in the question builder to return it to the word bank
+            document.getElementById('question-builder').addEventListener('click', function(e) {
+                const tile = e.target.closest('.word-tile');
+                if (!tile) return;
+                const bank = document.getElementById('question-words-bank');
+                bank.appendChild(tile);
+                if (!this.querySelector('.word-tile')) {
+                    this.innerHTML = '<p style="color: #999; font-size: 1.1em;" id="q-placeholder-text">Drag words here</p>';
+                }
+                this.classList.remove('gold');
+            });
+        }
+
+        function returnQuestionWordToBank(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+            const wordId = event.dataTransfer.getData('text');
+            const wordElement = document.getElementById(wordId);
+            if (!wordElement) return;
+            const bank = document.getElementById('question-words-bank');
+            bank.appendChild(wordElement);
+            const builder = document.getElementById('question-builder');
+            if (!builder.querySelector('.word-tile')) {
+                builder.innerHTML = '<p style="color: #999; font-size: 1.1em;" id="q-placeholder-text">Drag words here</p>';
+            }
+            builder.classList.remove('gold');
+        }
+
+        function loadConversion() {
+            if (round3bQuestionIndex >= round3bConversions.length) {
+                document.getElementById('next-conversion-btn').classList.add('hidden');
+                document.getElementById('finish-btn').classList.remove('hidden');
+                return;
+            }
+
+            const conversion = round3bConversions[round3bQuestionIndex];
+
+            // Show the statement
+            document.getElementById('statement-text').textContent = conversion.statement;
+
+            // Load word bank with shuffled words
+            const wordsBank = document.getElementById('question-words-bank');
+            wordsBank.innerHTML = '';
+
+            const shuffled = [...conversion.words].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((word, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'word-tile appearing';
+                tile.style.animationDelay = `${index * 60}ms`;
+
+                // Color code based on word type
+                if (word === 'Does') {
+                    tile.classList.add('verb');
+                } else if (word === '?') {
+                    tile.classList.add('punctuation');
+                } else if (['Kendrick', 'Ronaldo', 'Caitlyn'].includes(word)) {
+                    tile.classList.add('noun');
+                } else if (['sing', 'kick', 'shoot'].includes(word)) {
+                    tile.classList.add('verb');
+                } else {
+                    tile.classList.add('object');
+                }
+
+                tile.draggable = true;
+                tile.id = `qword-${index}`;
+                tile.textContent = word;
+                tile.dataset.word = word;
+
+                tile.addEventListener('dragstart', drag);
+                tile.addEventListener('dragend', dragEnd);
+                wordsBank.appendChild(tile);
+            });
+
+            // Clear builder
+            const builder = document.getElementById('question-builder');
+            builder.innerHTML = '<p style="color: #999; font-size: 1.1em;" id="q-placeholder-text">Drag words here</p>';
+
+            // Reset feedback and buttons
+            document.getElementById('feedback-r3b').className = 'feedback';
+            document.getElementById('next-conversion-btn').classList.add('hidden');
+            document.getElementById('finish-btn').classList.add('hidden');
+        }
+
+        function dropQuestionWord(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+
+            const wordId = event.dataTransfer.getData('text');
+            const wordElement = document.getElementById(wordId);
+
+            if (!wordElement) return;
+
+            const builder = document.getElementById('question-builder');
+            const placeholder = document.getElementById('q-placeholder-text');
+            if (placeholder) placeholder.remove();
+
+            builder.appendChild(wordElement);
+        }
+
+        function clearQuestion() {
+            const builder = document.getElementById('question-builder');
+            const wordBank = document.getElementById('question-words-bank');
+
+            const words = builder.querySelectorAll('.word-tile');
+            words.forEach(word => {
+                wordBank.appendChild(word);
+            });
+
+            builder.innerHTML = '<p style="color: #999; font-size: 1.1em;" id="q-placeholder-text">Drag words here</p>';
+        }
+
+        function checkQuestion() {
+            const builder = document.getElementById('question-builder');
+            const words = Array.from(builder.querySelectorAll('.word-tile')).map(w => w.dataset.word);
+            const userSentence = words.join(' ');
+            const correctSentence = round3bConversions[round3bQuestionIndex].question;
+            const feedback = document.getElementById('feedback-r3b');
+
+            if (words.length === 0) {
+                showFeedback(feedback, '⚠️ Please add some words first!', 'incorrect');
+                return;
+            }
+
+            if (userSentence === correctSentence) {
+                showGoldFeedback(feedback, 'question-builder');
+                addPoints(25);
+
+                setTimeout(() => {
+                    round3bQuestionIndex++;
+                    if (round3bQuestionIndex < round3bConversions.length) {
+                        document.getElementById('next-conversion-btn').classList.remove('hidden');
+                    } else {
+                        document.getElementById('finish-btn').classList.remove('hidden');
+                    }
+                }, 2000);
+            } else {
+                showFeedback(feedback, '❌ Not quite. Remember: Does + NOUN + VERB + OBJECT + ?', 'incorrect');
+            }
+        }
+
+        function nextConversion() {
+            loadConversion();
+        }
+    </script>
+</body>
+</html>
